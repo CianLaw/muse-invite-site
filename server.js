@@ -266,6 +266,13 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
       return res.end('f719408ca62eb71920e6a05f760cabba');
     }
+    // 围住墨猫隐私政策（TapTap 开发者中心填写的公开链接用）
+    if (p === '/privacy-inkcat.html' && req.method === 'GET') {
+      const fp = path.join(__dirname, 'privacy-inkcat.html');
+      if (!fs.existsSync(fp)) return json(res, 404, { error: 'not found' });
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+      return fs.createReadStream(fp).pipe(res);
+    }
     // 静态文件：只对外提供 index.html
     let file = p;
     if (p === '/' || p.startsWith('/manage/')) file = '/index.html';
